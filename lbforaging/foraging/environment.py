@@ -94,7 +94,7 @@ class ForagingEnv(Env):
         self.field = np.zeros(field_size, np.int32)
 
         self.penalty = penalty
-        
+
         self.max_food_level = max_food_level
         self.max_num_food = max_num_food
         self._food_spawned = 0.0
@@ -419,7 +419,7 @@ class ForagingEnv(Env):
             for player in self.players:
                 player_x, player_y = player.position
                 agents_layer[player_x + self.sight, player_y + self.sight] = player.level
-            
+
             foods_layer = np.zeros(grid_shape, dtype=np.float32)
             foods_layer[self.sight:-self.sight, self.sight:-self.sight] = self.field.copy()
 
@@ -437,12 +437,12 @@ class ForagingEnv(Env):
             foods_x, foods_y = self.field.nonzero()
             for x, y in zip(foods_x, foods_y):
                 access_layer[x + self.sight, y + self.sight] = 0.0
-            
+
             return np.stack([agents_layer, foods_layer, access_layer])
 
         def get_agent_grid_bounds(agent_x, agent_y):
             return agent_x, agent_x + 2 * self.sight + 1, agent_y, agent_y + 2 * self.sight + 1
-        
+
         def get_player_reward(observation):
             for p in observation.players:
                 if p.is_self:
@@ -459,13 +459,13 @@ class ForagingEnv(Env):
         ndone = [obs.game_over for obs in observations]
         # ninfo = [{'observation': obs} for obs in observations]
         ninfo = {}
-        
+
         # check the space of obs
         for i, obs in  enumerate(nobs):
             assert self.observation_space[i].contains(obs), \
                 f"obs space error: obs: {obs}, obs_space: {self.observation_space[i]}"
-        
-        return nobs, nreward, ndone, ninfo
+
+        return nobs, observations, nreward, ndone, ninfo
 
     def reset(self):
         self.field = np.zeros(self.field_size, np.int32)
@@ -480,8 +480,8 @@ class ForagingEnv(Env):
         self._game_over = False
         self._gen_valid_moves()
 
-        nobs, _, _, _ = self._make_gym_obs()
-        return nobs
+        nobs, observations, _, _, _ = self._make_gym_obs()
+        return nobs, observations
 
     def step(self, actions):
         self.current_step += 1
